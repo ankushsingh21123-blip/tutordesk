@@ -1,0 +1,27 @@
+# TutorDesk + PostgreSQL for local production-like runs.
+# NOTE: written but not executed in the build environment (no Docker there).
+# Usage: docker compose up --build, then apply db/schema.sql once:
+#   docker compose exec db psql -U tutordesk -d tutordesk -f /schema.sql
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgres://tutordesk:tutordesk-dev-password@db:5432/tutordesk
+      SESSION_SECRET: change-me-in-real-deployments
+    depends_on:
+      - db
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tutordesk
+      POSTGRES_PASSWORD: tutordesk-dev-password
+      POSTGRES_DB: tutordesk
+    volumes:
+      - tutordesk-data:/var/lib/postgresql/data
+      - ./db/schema.sql:/schema.sql:ro
+    ports:
+      - "5432:5432"
+volumes:
+  tutordesk-data:
